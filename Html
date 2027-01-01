@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nosso Joguinho em Pixels 💖</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <h1>💖 Monte Nós Duas em Pixels 💖</h1>
+
+  <div class="app">
+    <!-- TELA 1: EDITOR -->
+    <div id="editorScreen">
+      <div class="editor-layout">
+        <div class="preview-box">
+          <div class="tabs">
+            <button class="tab-btn active" id="tab0" onclick="selectChar(0)">Eu 💕</button>
+            <button class="tab-btn" id="tab1" onclick="selectChar(1)">Meu Amor 💘</button>
+          </div>
+          <canvas id="previewCanvas" width="224" height="288"></canvas>
+          <div class="name-wrap">
+            <input type="text" id="charNameInput" class="name-input" maxlength="16" placeholder="Nome / apelido..." oninput="updateName(this.value)">
+          </div>
+
+          <div class="pet-selector">
+            <label>Bichinho na cena final:</label>
+            <div class="btn-row" id="petButtons">
+              <button class="opt-btn selected" onclick="setPet('none')">Nenhum</button>
+              <button class="opt-btn" onclick="setPet('cat')">Gatinho 🐱</button>
+              <button class="opt-btn" onclick="setPet('dog')">Cachorrinho 🐶</button>
+            </div>
+          </div>
+
+          <button class="action-btn" onclick="goToFinal()">Ficar juntinhas! ♥</button>
+        </div>
+
+        <div class="controls" id="controlsContainer"></div>
+      </div>
+    </div>
+
+    <!-- TELA 2: FINAL ROMÂNTICO -->
+    <div id="finalScreen" class="final-screen hidden">
+      <canvas id="finalCanvas" width="520" height="320"></canvas>
+      <div class="final-phrase">eu te amo meu amô linda princesa</div>
+      <div class="final-actions">
+        <button class="action-btn secondary-btn" onclick="backToEditor()">← Editar de novo</button>
+        <button class="action-btn secondary-btn" id="musicBtn" onclick="toggleMusic()">🎵 Tocar música</button>
+        <button class="action-btn" onclick="downloadImage()">Salvar foto 💾</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
