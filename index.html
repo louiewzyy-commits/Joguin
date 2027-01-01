@@ -1,0 +1,818 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monte Nós Duas em Pixels 💖</title>
+  <!-- Fontes retrô 8-bit com fallback monospace -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #ffeef5;
+      --panel: #fff8fb;
+      --border: #d45d8c;
+      --accent: #ff4d8d;
+      --accent-dark: #c92a68;
+      --text: #5a223b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      min-height: 100vh;
+      font-family: 'VT323', ui-monospace, monospace;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, #fff0f6 0 12px, transparent 13px),
+        radial-gradient(circle at 80% 30%, #ffc2d9 0 10px, transparent 11px),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: clamp(13px, 3vw, 21px);
+      text-align: center;
+      color: var(--accent-dark);
+      text-shadow: 2px 2px 0 #fff;
+      margin: 0 0 14px;
+      line-height: 1.5;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 880px;
+      background: var(--panel);
+      border: 4px solid var(--border);
+      box-shadow: 8px 8px 0 rgba(212, 93, 140, 0.3);
+      padding: 16px;
+      border-radius: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .editor-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-box {
+      background: #ffe9f2;
+      border: 4px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .tab-btn {
+      flex: 1;
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: 10px;
+      padding: 12px 6px;
+      border: 3px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: inset -3px -3px 0 var(--accent-dark);
+    }
+
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #fff5f9;
+      border: 3px dashed #f09bbc;
+      border-radius: 6px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .name-wrap {
+      width: 100%;
+    }
+
+    .name-input {
+      font-family: 'VT323', ui-monospace, monospace;
+      font-size: 22px;
+      width: 100%;
+      padding: 6px 10px;
+      border: 3px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      background: #fff5f9;
+      text-align: center;
+    }
+
+    .pet-selector {
+      width: 100%;
+      background: #fff;
+      border: 3px solid #f2b6cd;
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .pet-selector label {
+      display: block;
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: 8px;
+      margin-bottom: 8px;
+      color: var(--accent-dark);
+    }
+
+    .pet-selector .btn-row {
+      justify-content: center;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .control-group {
+      background: #fff;
+      border: 3px solid #f2b6cd;
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .control-group label {
+      display: block;
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: 9px;
+      margin-bottom: 8px;
+      color: var(--accent-dark);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .opt-btn {
+      font-family: 'VT323', ui-monospace, monospace;
+      font-size: 21px;
+      padding: 6px 12px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      background: #fff5f9;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .opt-btn.selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-dark);
+    }
+
+    .color-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border: 2px solid var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch.selected {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+      transform: scale(1.1);
+    }
+
+    .action-btn {
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: 10px;
+      padding: 14px 14px;
+      background: var(--accent);
+      color: #fff;
+      border: 4px solid var(--accent-dark);
+      border-radius: 8px;
+      box-shadow: 0 4px 0 var(--accent-dark);
+      cursor: pointer;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .action-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--accent-dark);
+    }
+
+    .secondary-btn {
+      background: #fff;
+      color: var(--accent-dark);
+      border-color: var(--border);
+      box-shadow: 0 4px 0 var(--border);
+    }
+
+    .final-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .final-phrase {
+      font-family: 'Press Start 2P', ui-monospace, monospace;
+      font-size: clamp(12px, 2.4vw, 18px);
+      line-height: 1.8;
+      color: var(--accent-dark);
+      background: #ffe3ee;
+      border: 4px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      text-shadow: 2px 2px 0 #fff;
+      width: 100%;
+    }
+
+    .final-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 620px;
+      flex-wrap: wrap;
+    }
+
+    .final-actions .action-btn {
+      flex: 1;
+      min-width: 150px;
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>💖 Monte Nós Duas em Pixels 💖</h1>
+
+  <div class="app">
+    <!-- TELA 1: EDITOR DAS BONEQUINHAS -->
+    <div id="editorScreen">
+      <div class="editor-layout">
+        <div class="preview-box">
+          <div class="tabs">
+            <button type="button" class="tab-btn active" id="tab0">Eu 💕</button>
+            <button type="button" class="tab-btn" id="tab1">Meu Amor 💘</button>
+          </div>
+          <canvas id="previewCanvas" width="224" height="288"></canvas>
+          <div class="name-wrap">
+            <input type="text" id="charNameInput" class="name-input" maxlength="16" placeholder="Nome / apelido...">
+          </div>
+
+          <div class="pet-selector">
+            <label>Bichinho na cena final:</label>
+            <div class="btn-row" id="petButtons">
+              <button type="button" class="opt-btn selected" data-pet="none">Nenhum</button>
+              <button type="button" class="opt-btn" data-pet="cat">Gatinho 🐱</button>
+              <button type="button" class="opt-btn" data-pet="dog">Cachorrinho 🐶</button>
+            </div>
+          </div>
+
+          <button type="button" class="action-btn" id="goFinalBtn">Ficar juntinhas! ♥</button>
+        </div>
+
+        <div class="controls" id="controlsContainer"></div>
+      </div>
+    </div>
+
+    <!-- TELA 2: CENA FINAL ROMÂNTICA -->
+    <div id="finalScreen" class="final-screen hidden">
+      <canvas id="finalCanvas" width="520" height="320"></canvas>
+      <div class="final-phrase">eu te amo meu amô linda princesa</div>
+      <div class="final-actions">
+        <button type="button" class="action-btn secondary-btn" id="backEditorBtn">← Editar de novo</button>
+        <button type="button" class="action-btn secondary-btn" id="musicBtn">🎵 Tocar música</button>
+        <button type="button" class="action-btn" id="downloadBtn">Salvar foto 💾</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Paletas de cores disponíveis
+      const SKIN_COLORS = ['#ffe0c8', '#f5cba7', '#e0ac69', '#c68642', '#8d5524', '#5c3317'];
+      const HAIR_COLORS = ['#1e1615', '#4a2c1d', '#7b4b2a', '#c9934b', '#e8c47a', '#b03a2e', '#d64f8a', '#6b4ba3', '#f4f4f4'];
+      const EYE_COLORS  = ['#2b1b17', '#5c3b28', '#3c7a4e', '#34699a', '#7c4d8f', '#b5651d'];
+      const OUTFIT_COLORS = ['#ff5c98', '#ff8fb8', '#a855f7', '#5b8def', '#34c49a', '#f7b23b', '#e74c3c', '#2d3142', '#ffffff'];
+
+      // Estado inicial das duas bonequinhas
+      const characters = [
+        {
+          name: 'Eu',
+          skin: '#f5cba7',
+          hairColor: '#4a2c1d',
+          hairLength: 'long',
+          hairTexture: 'straight',
+          eyeColor: '#5c3b28',
+          expression: 'happy',
+          outfitType: 'dress',
+          outfitColor: '#ff5c98',
+          bottomColor: '#3a4f7a',
+          accessory: 'bow'
+        },
+        {
+          name: 'Meu Amor',
+          skin: '#e0ac69',
+          hairColor: '#1e1615',
+          hairLength: 'long',
+          hairTexture: 'curly',
+          eyeColor: '#2b1b17',
+          expression: 'shy',
+          outfitType: 'hoodie',
+          outfitColor: '#a855f7',
+          bottomColor: '#2d3142',
+          accessory: 'glasses'
+        }
+      ];
+
+      let activeChar = 0;
+      let selectedPet = 'none';
+      let animFrame = null;
+      let tick = 0;
+
+      // Controle da música 8-bit via Web Audio API
+      let audioCtx = null;
+      let musicInterval = null;
+      let isMusicPlaying = false;
+
+      // Utilitário para clarear/escurecer cores hexadecimais (sombreamento pixel art)
+      function shade(hex, percent) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        let r = (num >> 16) + Math.round(2.55 * percent);
+        let g = ((num >> 8) & 0x00FF) + Math.round(2.55 * percent);
+        let b = (num & 0x0000FF) + Math.round(2.55 * percent);
+        r = Math.max(0, Math.min(255, r));
+        g = Math.max(0, Math.min(255, g));
+        b = Math.max(0, Math.min(255, b));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      // Desenha um bloco em coordenadas de pixel lógico
+      function px(ctx, ox, oy, s, x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(ox + x * s, oy + y * s, w * s, h * s);
+      }
+
+      // Desenha uma bonequinha em grade 28x36 pixels
+      function drawCharacter(ctx, char, ox, oy, s, flip = false) {
+        const p = (x, y, w, h, c) => {
+          if (flip) px(ctx, ox, oy, s, 28 - x - w, y, w, h, c);
+          else px(ctx, ox, oy, s, x, y, w, h, c);
+        };
+
+        const skinDark = shade(char.skin, -15);
+        const hairDark = shade(char.hairColor, -22);
+        const hairLight = shade(char.hairColor, 20);
+        const outDark = shade(char.outfitColor, -20);
+        const botDark = shade(char.bottomColor, -20);
+
+        // Cabelo traseiro
+        if (char.hairLength === 'long') {
+          if (char.hairTexture === 'straight') {
+            p(6, 7, 16, 19, hairDark);
+            p(7, 8, 14, 17, char.hairColor);
+          } else {
+            p(5, 7, 18, 18, hairDark);
+            p(6, 8, 16, 16, char.hairColor);
+            p(4, 10, 3, 5, hairDark);
+            p(21, 10, 3, 5, hairDark);
+            p(4, 16, 3, 5, char.hairColor);
+            p(21, 16, 3, 5, char.hairColor);
+            p(5, 22, 4, 4, hairDark);
+            p(19, 22, 4, 4, hairDark);
+            p(9, 24, 10, 2, char.hairColor);
+          }
+        } else {
+          if (char.hairTexture === 'straight') {
+            p(6, 6, 16, 11, hairDark);
+            p(7, 7, 14, 9, char.hairColor);
+          } else {
+            p(5, 5, 18, 11, hairDark);
+            p(6, 6, 16, 9, char.hairColor);
+            p(4, 8, 3, 5, char.hairColor);
+            p(21, 8, 3, 5, char.hairColor);
+          }
+        }
+
+        // Pernas e sapatinhos
+        p(10, 28, 3, 5, char.skin);
+        p(15, 28, 3, 5, char.skin);
+        p(9, 32, 4, 2, '#3d2430');
+        p(15, 32, 4, 2, '#3d2430');
+        p(10, 32, 2, 1, '#fff');
+        p(16, 32, 2, 1, '#fff');
+
+        // Roupinha
+        if (char.outfitType === 'dress') {
+          p(9, 19, 10, 6, char.outfitColor);
+          p(8, 25, 12, 4, char.outfitColor);
+          p(8, 28, 12, 1, outDark);
+          p(9, 23, 10, 1, '#fff');
+          p(7, 20, 2, 5, char.skin);
+          p(19, 20, 2, 5, char.skin);
+        } else if (char.outfitType === 'shirt') {
+          p(9, 25, 10, 4, char.bottomColor);
+          p(9, 28, 10, 1, botDark);
+          p(9, 19, 10, 6, char.outfitColor);
+          p(7, 19, 2, 3, char.outfitColor);
+          p(19, 19, 2, 3, char.outfitColor);
+          p(7, 22, 2, 4, char.skin);
+          p(19, 22, 2, 4, char.skin);
+        } else {
+          p(9, 25, 10, 4, char.bottomColor);
+          p(9, 19, 10, 7, char.outfitColor);
+          p(7, 19, 2, 6, char.outfitColor);
+          p(19, 19, 2, 6, char.outfitColor);
+          p(7, 24, 2, 2, char.skin);
+          p(19, 24, 2, 2, char.skin);
+          p(10, 19, 8, 1, outDark);
+          p(12, 20, 1, 3, '#fff');
+          p(15, 20, 1, 3, '#fff');
+        }
+
+        // Pescoço e rosto
+        p(12, 17, 4, 2, skinDark);
+        p(8, 8, 12, 9, char.skin);
+        p(9, 17, 10, 1, char.skin);
+        p(8, 8, 1, 9, skinDark);
+
+        // Franja / topo do cabelo
+        p(7, 5, 14, 4, char.hairColor);
+        p(9, 4, 10, 2, char.hairColor);
+        p(10, 5, 4, 1, hairLight);
+        p(16, 5, 3, 1, hairLight);
+
+        if (char.hairTexture === 'straight') {
+          p(8, 8, 3, 3, char.hairColor);
+          p(17, 8, 3, 3, char.hairColor);
+          p(11, 8, 2, 2, char.hairColor);
+        } else {
+          p(7, 7, 3, 3, hairDark);
+          p(18, 7, 3, 3, hairDark);
+          p(10, 7, 2, 2, char.hairColor);
+          p(14, 7, 3, 2, char.hairColor);
+        }
+
+        // Bochechas rosadas
+        p(9, 14, 2, 1, '#ff8fab');
+        p(17, 14, 2, 1, '#ff8fab');
+
+        // Olhos e expressão facial
+        const drawEye = (x, y) => {
+          p(x, y, 2, 3, '#fff');
+          p(x, y + 1, 2, 2, char.eyeColor);
+          p(x, y + 1, 1, 1, '#111');
+        };
+
+        if (char.expression === 'happy') {
+          drawEye(10, 11);
+          drawEye(16, 11);
+          p(13, 15, 2, 1, '#a3485a');
+          p(12, 14, 1, 1, '#a3485a');
+          p(15, 14, 1, 1, '#a3485a');
+        } else if (char.expression === 'shy') {
+          drawEye(10, 11);
+          drawEye(16, 11);
+          p(9, 14, 2, 1, '#ff4d8d');
+          p(17, 14, 2, 1, '#ff4d8d');
+          p(13, 15, 2, 1, '#a3485a');
+        } else if (char.expression === 'kiss') {
+          p(10, 12, 2, 1, '#3b241c');
+          p(16, 12, 2, 1, '#3b241c');
+          p(13, 15, 2, 1, '#d93d6c');
+        } else if (char.expression === 'wink') {
+          drawEye(10, 11);
+          p(16, 12, 2, 1, '#3b241c');
+          p(15, 11, 1, 1, '#3b241c');
+          p(13, 15, 2, 1, '#a3485a');
+          p(15, 14, 1, 1, '#a3485a');
+        }
+
+        // Acessório: óculos ou laço
+        if (char.accessory === 'glasses') {
+          const frame = '#3a2230';
+          p(9, 10, 4, 1, frame);
+          p(9, 14, 4, 1, frame);
+          p(9, 11, 1, 3, frame);
+          p(12, 11, 1, 3, frame);
+          p(13, 11, 2, 1, frame);
+          p(15, 10, 4, 1, frame);
+          p(15, 14, 4, 1, frame);
+          p(15, 11, 1, 3, frame);
+          p(18, 11, 1, 3, frame);
+        } else if (char.accessory === 'bow') {
+          const bowMain = '#ff4d8d';
+          const bowDark = '#c92a68';
+          p(16, 3, 2, 2, bowMain);
+          p(19, 3, 2, 2, bowMain);
+          p(18, 4, 1, 1, bowDark);
+          p(17, 5, 1, 1, bowMain);
+          p(20, 5, 1, 1, bowMain);
+        }
+      }
+
+      // Desenha gatinho ou cachorrinho em pixel art
+      function drawPet(ctx, type, ox, oy, s) {
+        if (type === 'none') return;
+        if (type === 'cat') {
+          px(ctx, ox, oy, s, 2, 2, 2, 2, '#fff');
+          px(ctx, ox, oy, s, 7, 2, 2, 2, '#fff');
+          px(ctx, ox, oy, s, 3, 3, 1, 1, '#ffb3c6');
+          px(ctx, ox, oy, s, 7, 3, 1, 1, '#ffb3c6');
+          px(ctx, ox, oy, s, 2, 4, 7, 5, '#fff');
+          px(ctx, ox, oy, s, 3, 6, 1, 1, '#2b1b17');
+          px(ctx, ox, oy, s, 7, 6, 1, 1, '#2b1b17');
+          px(ctx, ox, oy, s, 5, 7, 1, 1, '#ff7aa8');
+          px(ctx, ox, oy, s, 3, 9, 5, 3, '#fff');
+          px(ctx, ox, oy, s, 8, 9, 2, 2, '#fff');
+        } else if (type === 'dog') {
+          px(ctx, ox, oy, s, 1, 4, 2, 4, '#8d5524');
+          px(ctx, ox, oy, s, 8, 4, 2, 4, '#8d5524');
+          px(ctx, ox, oy, s, 2, 3, 7, 6, '#d99b52');
+          px(ctx, ox, oy, s, 3, 5, 1, 1, '#2b1b17');
+          px(ctx, ox, oy, s, 7, 5, 1, 1, '#2b1b17');
+          px(ctx, ox, oy, s, 4, 7, 3, 1, '#ffe0c8');
+          px(ctx, ox, oy, s, 5, 6, 1, 1, '#2b1b17');
+          px(ctx, ox, oy, s, 3, 9, 5, 3, '#c68642');
+          px(ctx, ox, oy, s, 8, 8, 2, 2, '#d99b52');
+        }
+      }
+
+      // Desenha coração em pixel art
+      function drawPixelHeart(ctx, cx, cy, s, color = '#ff3b7f') {
+        const pattern = [
+          '01100110',
+          '11111111',
+          '11111111',
+          '11111111',
+          '01111110',
+          '00111100',
+          '00011000'
+        ];
+        const light = shade(color, 35);
+        pattern.forEach((row, y) => {
+          [...row].forEach((cell, x) => {
+            if (cell === '1') {
+              ctx.fillStyle = (y === 1 && x === 1) || (y === 2 && x === 1) ? light : color;
+              ctx.fillRect(cx + (x - 4) * s, cy + (y - 3) * s, s, s);
+            }
+          });
+        });
+      }
+
+      function renderPreview() {
+        const canvas = document.getElementById('previewCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(212, 93, 140, 0.18)';
+        ctx.fillRect(58, 250, 108, 14);
+        drawCharacter(ctx, characters[activeChar], 28, 18, 6.5, false);
+      }
+
+      function renderColorGroup(label, prop, colors, current) {
+        return `
+          <div class="control-group">
+            <label>${label}</label>
+            <div class="color-row">
+              ${colors.map(col => `<button type="button" class="swatch ${current === col ? 'selected' : ''}" style="background:${col}" data-prop="${prop}" data-val="${col}" aria-label="${label} ${col}"></button>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBtnGroup(label, prop, options, current) {
+        return `
+          <div class="control-group">
+            <label>${label}</label>
+            <div class="btn-row">
+              ${options.map(([val, text]) => `<button type="button" class="opt-btn ${current === val ? 'selected' : ''}" data-prop="${prop}" data-val="${val}">${text}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderControls() {
+        const c = characters[activeChar];
+        document.getElementById('charNameInput').value = c.name;
+
+        document.getElementById('controlsContainer').innerHTML = [
+          renderColorGroup('Tom de pele', 'skin', SKIN_COLORS, c.skin),
+          renderBtnGroup('Comprimento do cabelo', 'hairLength', [['long', 'Longo'], ['short', 'Curto']], c.hairLength),
+          renderBtnGroup('Tipo do cabelo', 'hairTexture', [['straight', 'Liso'], ['curly', 'Cacheado']], c.hairTexture),
+          renderColorGroup('Cor do cabelo', 'hairColor', HAIR_COLORS, c.hairColor),
+          renderColorGroup('Cor dos olhos', 'eyeColor', EYE_COLORS, c.eyeColor),
+          renderBtnGroup('Expressão facial', 'expression', [['happy', 'Feliz 😊'], ['shy', 'Corada 😳'], ['kiss', 'Beijinho 😘'], ['wink', 'Piscando 😉']
+      ], c.expression),
+      renderBtnGroup('Acessório', 'accessory', [
+        ['none', 'Nenhum'],
+        ['bow', 'Laço 🎀'],
+        ['glasses', 'Óculos 👓']
+      ], c.accessory),
+      renderBtnGroup('Roupinha', 'outfitType', [
+        ['dress', 'Vestido'],
+        ['shirt', 'Camiseta'],
+        ['hoodie', 'Moletom']
+      ], c.outfitType),
+      renderColorGroup('Cor da roupinha', 'outfitColor', OUTFIT_COLORS, c.outfitColor)
+    ].join('');
+  }
+
+  function selectChar(idx) {
+    activeChar = idx;
+    document.getElementById('tab0').classList.toggle('active', idx === 0);
+    document.getElementById('tab1').classList.toggle('active', idx === 1);
+    renderControls();
+    renderPreview();
+  }
+
+  function drawFinalScene() {
+    const canvas = document.getElementById('finalCanvas');
+    const ctx = canvas.getContext('2d');
+    tick += 0.06;
+
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, '#ffd1e6');
+    grad.addColorStop(0.65, '#fff0f6');
+    grad.addColorStop(1, '#ffc4dc');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#f8a8c8';
+    ctx.fillRect(0, 260, canvas.width, 60);
+    ctx.fillStyle = '#fff5f9';
+    ctx.fillRect(0, 260, canvas.width, 6);
+
+    const floatingHearts = [
+      [60, 70, 3], [460, 80, 3], [110, 140, 2], [410, 130, 2], [200, 48, 2], [320, 52, 2]
+    ];
+    floatingHearts.forEach(([x, y, s], i) => {
+      const dy = Math.sin(tick + i) * 6;
+      drawPixelHeart(ctx, x, y + dy, s, i % 2 === 0 ? '#ff7aa8' : '#ff4d8d');
+    });
+
+    const bounce = Math.sin(tick * 1.4) * 2;
+    drawCharacter(ctx, characters[0], 116, 62 + bounce, 6, false);
+    drawCharacter(ctx, characters[1], 236, 62 - bounce, 6, true);
+
+    if (selectedPet !== 'none') {
+      const petBounce = Math.abs(Math.sin(tick * 2)) * 3;
+      drawPet(ctx, selectedPet, 405, 212 - petBounce, 4);
+    }
+
+    const heartScale = 8 + Math.round((Math.sin(tick * 2.2) + 1) * 0.8);
+    drawPixelHeart(ctx, 260, 82, heartScale, '#ff2a70');
+
+    ctx.font = '14px "Press Start 2P", ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#c92a68';
+    ctx.fillText(characters[0].name, 198, 294);
+    ctx.fillText(characters[1].name, 322, 294);
+    ctx.fillText('♥', 260, 294);
+
+    animFrame = requestAnimationFrame(drawFinalScene);
+  }
+
+  function startMusic() {
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46, 523.25, 659.25, 783.99, 1046.5, 987.77, 880.0, 783.99, 659.25];
+      let noteIdx = 0;
+      stopMusic();
+      musicInterval = setInterval(() => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = melody[noteIdx % melody.length];
+        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.36);
+        noteIdx++;
+      }, 420);
+      isMusicPlaying = true;
+      document.getElementById('musicBtn').textContent = '🔇 Pausar música';
+    } catch (_) {}
+  }
+
+  function stopMusic() {
+    if (musicInterval) clearInterval(musicInterval);
+    musicInterval = null;
+    isMusicPlaying = false;
+    document.getElementById('musicBtn').textContent = '🎵 Tocar música';
+  }
+
+  document.getElementById('tab0').addEventListener('click', () => selectChar(0));
+  document.getElementById('tab1').addEventListener('click', () => selectChar(1));
+
+  document.getElementById('charNameInput').addEventListener('input', (e) => {
+    characters[activeChar].name = e.target.value || (activeChar === 0 ? 'Eu' : 'Meu Amor');
+    document.getElementById(`tab${activeChar}`).textContent = characters[activeChar].name + (activeChar === 0 ? ' 💕' : ' 💘');
+  });
+
+  document.getElementById('petButtons').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pet]');
+    if (!btn) return;
+    selectedPet = btn.dataset.pet;
+    document.querySelectorAll('#petButtons .opt-btn').forEach(b => b.classList.toggle('selected', b === btn));
+  });
+
+  document.getElementById('controlsContainer').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-prop]');
+    if (!btn) return;
+    characters[activeChar][btn.dataset.prop] = btn.dataset.val;
+    renderControls();
+    renderPreview();
+  });
+
+  document.getElementById('goFinalBtn').addEventListener('click', () => {
+    document.getElementById('editorScreen').classList.add('hidden');
+    document.getElementById('finalScreen').classList.remove('hidden');
+    if (animFrame) cancelAnimationFrame(animFrame);
+    drawFinalScene();
+    startMusic();
+  });
+
+  document.getElementById('backEditorBtn').addEventListener('click', () => {
+    stopMusic();
+    if (animFrame) cancelAnimationFrame(animFrame);
+    document.getElementById('finalScreen').classList.add('hidden');
+    document.getElementById('editorScreen').classList.remove('hidden');
+    renderPreview();
+  });
+
+  document.getElementById('musicBtn').addEventListener('click', () => {
+    if (isMusicPlaying) stopMusic();
+    else startMusic();
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    const canvas = document.getElementById('finalCanvas');
+    const link = document.createElement('a');
+    link.download = 'nos-duas-em-pixels.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+
+  renderControls();
+  renderPreview();
+})();
+</script>
+</body>
+</html>
